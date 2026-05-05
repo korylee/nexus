@@ -1,5 +1,5 @@
 import type { LinkerElement, LinkerRoute } from '@diagen/core'
-import { createDevicePixelRatio } from '@diagen/primitives'
+import { createDevicePixelRatio } from '@s-primitives/web'
 import { createEffect, createMemo, onMount } from 'solid-js'
 import { fitBoundsToViewport, renderLinker, resolvePreviewBounds } from '../render'
 import { createLinkerPreviewRoute } from './previewRoute'

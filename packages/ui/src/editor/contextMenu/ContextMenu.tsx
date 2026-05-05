@@ -1,5 +1,4 @@
 import { Menu, type MenuClickInfo, type MenuDataItem } from '@diagen/components'
-import { createElementSize, onClickOutside, useEventListener } from '@diagen/primitives'
 import { createDgBem, type Point } from '@diagen/shared'
 import type { JSX } from 'solid-js'
 import { createMemo, createSignal, Show, splitProps } from 'solid-js'
@@ -7,6 +6,7 @@ import { Portal } from 'solid-js/web'
 import { useUIIconRegistry } from '../../config'
 import { renderIcon } from '../../iconRegistry'
 import type { ResolvedContextMenuAction, ResolvedContextMenuDivider, ResolvedContextMenuEntry } from './types'
+import { createElementSize, onClickOutside, useEventListener } from '@s-primitives/web'
 
 import './index.scss'
 
@@ -81,13 +81,13 @@ export function ContextMenu(props: ContextMenuProps) {
   })
 
   const [rootRef, setRootRef] = createSignal<HTMLDivElement>()
-  const { width: menuWidth, height: menuHeight } = createElementSize(rootRef, {
+  const { size: menuSize } = createElementSize(rootRef, {
     box: 'border-box',
   })
 
   const resolvedPosition = createMemo(() => ({
-    x: clampMenuCoordinate(local.position.x, menuWidth(), window.innerWidth),
-    y: clampMenuCoordinate(local.position.y, menuHeight(), window.innerHeight),
+    x: clampMenuCoordinate(local.position.x, menuSize().width, window.innerWidth),
+    y: clampMenuCoordinate(local.position.y, menuSize().height, window.innerHeight),
   }))
 
   useEventListener(window, 'keydown', event => {

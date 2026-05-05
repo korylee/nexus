@@ -1,9 +1,9 @@
 import { Schema, type Designer } from '@diagen/core'
 import { createMemo, type Accessor } from 'solid-js'
 
-import { access } from '@diagen/primitives'
 import { selectLinkerCreationTool, selectShapeCreationTool, type SidebarCreationMode } from './creationMode'
 import type { SidebarPreviewData, SidebarSectionData } from './types'
+import { access } from '@s-primitives/shared'
 
 function resolveActiveItemId(designer: Designer): string | undefined {
   const current = designer.tool.toolState()

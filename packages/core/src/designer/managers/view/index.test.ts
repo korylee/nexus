@@ -16,32 +16,6 @@ function withDesigner(run: (designer: ReturnType<typeof createDesigner>) => void
   })
 }
 
-async function withDesignerAsync(run: (designer: ReturnType<typeof createDesigner>) => Promise<void>) {
-  await new Promise<void>((resolve, reject) => {
-    createRoot(dispose => {
-      const designer = createDesigner()
-      Promise.resolve(run(designer))
-        .then(() => {
-          dispose()
-          resolve()
-        })
-        .catch(error => {
-          dispose()
-          reject(error)
-        })
-    })
-  })
-}
-
-async function waitNextFrame() {
-  await new Promise<void>(resolve => requestAnimationFrame(() => resolve()))
-  await Promise.resolve()
-}
-
-async function waitMicrotask() {
-  await Promise.resolve()
-}
-
 function createShapeById(id: string, x: number, y: number, w = 100, h = 80) {
   return createShape({
     id,
@@ -289,77 +263,6 @@ describe('view manager', () => {
     })
   })
 
-  it('新增远端元素后 worldSize 也应自动扩张', async () => {
-    await withDesignerAsync(async designer => {
-      const baseWorldSize = { ...designer.view.worldSize() }
-      const far = createShapeById('view_far_world_size', 2400, 1600, 120, 90)
-
-      designer.edit.add([far], { record: false, select: false })
-      await waitNextFrame()
-
-      const nextWorldSize = designer.view.worldSize()
-      expect(nextWorldSize.width).toBeGreaterThan(baseWorldSize.width)
-      expect(nextWorldSize.height).toBeGreaterThan(baseWorldSize.height)
-    })
-  })
-
-  it('记录型新增远端元素后应在提交边界自动 flush autoGrow', async () => {
-    await withDesignerAsync(async designer => {
-      const baseWorldSize = { ...designer.view.worldSize() }
-      const far = createShapeById('view_far_world_size_committed', 2400, 1600, 120, 90)
-
-      designer.edit.add([far], { select: false })
-      await waitMicrotask()
-
-      const nextWorldSize = designer.view.worldSize()
-      expect(nextWorldSize.width).toBeGreaterThan(baseWorldSize.width)
-      expect(nextWorldSize.height).toBeGreaterThan(baseWorldSize.height)
-    })
-  })
-
-  it('事务提交前仅 schedule，提交后应自动 flush autoGrow', async () => {
-    await withDesignerAsync(async designer => {
-      const baseWorldSize = { ...designer.view.worldSize() }
-      const far = createShapeById('view_far_world_size_transaction', 2600, 1800, 120, 90)
-      const transaction = designer.history.createScope('view_auto_grow_transaction')
-      expect(transaction.begin()).toBe(true)
-
-      designer.edit.add([far], { select: false })
-      expect(designer.view.worldSize()).toEqual(baseWorldSize)
-
-      expect(transaction.commit()).toBe(true)
-      await waitMicrotask()
-
-      const nextWorldSize = designer.view.worldSize()
-      expect(nextWorldSize.width).toBeGreaterThan(baseWorldSize.width)
-      expect(nextWorldSize.height).toBeGreaterThan(baseWorldSize.height)
-    })
-  })
-
-  it('元素更新到左上越界后应自动扩张并更新 originOffset', async () => {
-    await withDesignerAsync(async designer => {
-      const shape = createShapeById('view_auto_grow_left_top', 40, 40, 120, 90)
-      designer.edit.add([shape], { record: false, select: false })
-      await waitNextFrame()
-
-      designer.edit.update(
-        shape.id,
-        'props',
-        current => ({
-          ...current,
-          x: -260,
-          y: -260,
-        }),
-        { record: false },
-      )
-      await waitNextFrame()
-
-      expect(designer.view.originOffset().x).toBeGreaterThan(0)
-      expect(designer.view.originOffset().y).toBeGreaterThan(0)
-      expect(designer.view.worldSize().width).toBeGreaterThan(1200)
-      expect(designer.view.worldSize().height).toBeGreaterThan(800)
-    })
-  })
 
   it('fitToContent 应基于当前内容边界，而不是历史扩张后的缓存 bounds', () => {
     withDesigner(designer => {

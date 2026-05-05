@@ -1,5 +1,5 @@
 import type { ShapeElement } from '@diagen/core'
-import { createDevicePixelRatio } from '@diagen/primitives'
+import { createDevicePixelRatio } from '@s-primitives/web'
 import { expandBounds, getRotatedBounds } from '@diagen/shared'
 import { createEffect, createMemo } from 'solid-js'
 import { useDesigner, useInteraction } from '../../context'

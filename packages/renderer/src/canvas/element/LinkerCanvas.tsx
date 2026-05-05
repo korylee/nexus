@@ -1,6 +1,6 @@
 import type { LinkerElement } from '@diagen/core'
-import { createDevicePixelRatio } from '@diagen/primitives'
 import { expandBounds } from '@diagen/shared'
+import { createDevicePixelRatio } from '@s-primitives/web'
 import { createEffect, createMemo } from 'solid-js'
 import { useDesigner, useInteraction } from '../../context'
 import { renderLinker } from '../render'

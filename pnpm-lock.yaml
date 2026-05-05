@@ -9,6 +9,12 @@ catalogs:
     '@rolldown-plugin/solid':
       specifier: 0.0.4
       version: 0.0.4
+    '@s-primitives/shared':
+      specifier: 0.1.0-beta.5
+      version: 0.1.0-beta.5
+    '@s-primitives/web':
+      specifier: 0.1.0-beta.5
+      version: 0.1.0-beta.5
     '@tsdown/css':
       specifier: ^0.21.7
       version: 0.21.5
@@ -70,6 +76,12 @@ importers:
       '@rolldown-plugin/solid':
         specifier: catalog:dev
         version: 0.0.4(csstype@3.2.3)(rolldown@1.0.0-rc.11)(seroval@1.5.0)(solid-js@1.9.12)
+      '@s-primitives/shared':
+        specifier: catalog:dev
+        version: 0.1.0-beta.5(solid-js@1.9.12)
+      '@s-primitives/web':
+        specifier: catalog:dev
+        version: 0.1.0-beta.5(solid-js@1.9.12)
       '@tsdown/css':
         specifier: catalog:dev
         version: 0.21.5(postcss@8.5.6)(sass-embedded@1.98.0)(sass@1.98.0)(tsdown@0.21.5)
@@ -143,26 +155,20 @@ importers:
         specifier: ^1.9.11
         version: 1.9.11
 
-  packages/primitives:
-    dependencies:
-      '@diagen/shared':
-        specifier: workspace:^
-        version: link:../shared
-      solid-js:
-        specifier: ^1.9.11
-        version: 1.9.11
-
   packages/renderer:
     dependencies:
       '@diagen/core':
         specifier: workspace:^
         version: link:../core
-      '@diagen/primitives':
-        specifier: workspace:^
-        version: link:../primitives
       '@diagen/shared':
         specifier: workspace:^
         version: link:../shared
+      '@s-primitives/shared':
+        specifier: ^0.1.0-beta.4
+        version: 0.1.0-beta.4(solid-js@1.9.11)
+      '@s-primitives/web':
+        specifier: ^0.1.0-beta.4
+        version: 0.1.0-beta.4(@s-primitives/shared@0.1.0-beta.4(solid-js@1.9.11))(solid-js@1.9.11)
       solid-js:
         specifier: ^1.9.11
         version: 1.9.11
@@ -183,6 +189,12 @@ importers:
       '@diagen/renderer':
         specifier: workspace:^
         version: link:../renderer
+      '@s-primitives/shared':
+        specifier: ^0.1.0-beta.5
+        version: 0.1.0-beta.5(solid-js@1.9.11)
+      '@s-primitives/web':
+        specifier: ^0.1.0-beta.5
+        version: 0.1.0-beta.5(solid-js@1.9.11)
       solid-js:
         specifier: ^1.9.11
         version: 1.9.11
@@ -985,6 +997,27 @@ packages:
     resolution: {integrity: sha512-2HRCml6OztYXyJXAvdDXPKcawukWY2GpR5/nxKp4iBgiO3wcoEGkAaqctIbZcNB6KlUQBIqt8VYkNSj2397EfA==}
     cpu: [x64]
     os: [win32]
+
+  '@s-primitives/shared@0.1.0-beta.4':
+    resolution: {integrity: sha512-Bb46Bt6XpJInhn6xBr+Lj2IxMKOTFrmiMYhwcqZn6dyxgAhoNNCWRLtOQzGukGdLmDvWJlfggKX1HQa9Nwk1uw==}
+    peerDependencies:
+      solid-js: ^1.9.12
+
+  '@s-primitives/shared@0.1.0-beta.5':
+    resolution: {integrity: sha512-Le2UM+c0N1Tu8KJAC2xOpqIRv/v8sQA1SNA0kpOOEWt36eS289kJHF96fZWCDI0g0yHlLcmu6UKnJWvriGYNug==}
+    peerDependencies:
+      solid-js: ^1.9.11
+
+  '@s-primitives/web@0.1.0-beta.4':
+    resolution: {integrity: sha512-+bNWgphOM4VBHH0a3pFd8gEraCZf/6hG7oBwAf9cloUncaIEJhVQvH6H9qXJeTYgwXJ2OH2lKdBysmADKG/QDA==}
+    peerDependencies:
+      '@s-primitives/shared': ^0.1.0-beta.0
+      solid-js: ^1.9.12
+
+  '@s-primitives/web@0.1.0-beta.5':
+    resolution: {integrity: sha512-d9XdCwd7FrZ6nsQ3MgpBQDEUqRH9dCaSTrUEoOJ8gDQRIhxRAi4VjCnovsO0qgN6gnZFZ4n+WP0eQB/4AvM9+Q==}
+    peerDependencies:
+      solid-js: ^1.6.12
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -2727,6 +2760,33 @@ snapshots:
 
   '@rollup/rollup-win32-x64-msvc@4.59.0':
     optional: true
+
+  '@s-primitives/shared@0.1.0-beta.4(solid-js@1.9.11)':
+    dependencies:
+      solid-js: 1.9.11
+
+  '@s-primitives/shared@0.1.0-beta.5(solid-js@1.9.11)':
+    dependencies:
+      solid-js: 1.9.11
+
+  '@s-primitives/shared@0.1.0-beta.5(solid-js@1.9.12)':
+    dependencies:
+      solid-js: 1.9.12
+
+  '@s-primitives/web@0.1.0-beta.4(@s-primitives/shared@0.1.0-beta.4(solid-js@1.9.11))(solid-js@1.9.11)':
+    dependencies:
+      '@s-primitives/shared': 0.1.0-beta.4(solid-js@1.9.11)
+      solid-js: 1.9.11
+
+  '@s-primitives/web@0.1.0-beta.5(solid-js@1.9.11)':
+    dependencies:
+      '@s-primitives/shared': 0.1.0-beta.5(solid-js@1.9.11)
+      solid-js: 1.9.11
+
+  '@s-primitives/web@0.1.0-beta.5(solid-js@1.9.12)':
+    dependencies:
+      '@s-primitives/shared': 0.1.0-beta.5(solid-js@1.9.12)
+      solid-js: 1.9.12
 
   '@standard-schema/spec@1.1.0': {}
 

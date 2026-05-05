@@ -1,6 +1,6 @@
-import { createElementRect } from '@diagen/primitives'
-import type { Bounds, Point } from '@diagen/shared'
-import type { Accessor } from 'solid-js'
+import type { Bounds, Point } from '@diagen/shared';
+import { createElementRect } from '@s-primitives/web';
+import type { Accessor } from 'solid-js';
 
 export type EventToCanvas = (event: { clientX: number; clientY: number }) => Point
 type CoordinateTransform = <T extends Point | Bounds>(value: T) => T extends Bounds ? Bounds : Point

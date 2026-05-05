@@ -1,7 +1,6 @@
 import { DEFAULTS, DesignerToolState, Schema } from '@diagen/core'
-import { useEventListener, useKeyboard } from '@diagen/primitives'
 import { createDgBem, type Point } from '@diagen/shared'
-import { createEffect, createMemo, createSignal, JSX, Show } from 'solid-js'
+import { createEffect, createMemo, createSignal, JSX, onCleanup, Show } from 'solid-js'
 import { isServer } from 'solid-js/web'
 import { CanvasRenderer } from '../canvas'
 import { InteractionProvider } from '../context'
@@ -20,6 +19,7 @@ import { createCoordinateService } from './services/createCoordinateService'
 import { createRendererHover } from './services/createRendererHover'
 import { createScrollService } from './services/createScrollService'
 
+import { createRafLoop, makeKeyboard, useEventListener } from '@s-primitives/web'
 import './Renderer.scss'
 
 function getCursor(params: { isGrabbing: boolean; toolType: DesignerToolState['type']; hoverCursor: string | null }) {
@@ -107,6 +107,7 @@ export function Renderer(props: {
   const [viewportRef, setViewportRef] = createSignal<HTMLDivElement | null>(null)
   const [containerRef, setContainerRef] = createSignal<HTMLDivElement | null>(null)
   const [sceneRef, setSceneRef] = createSignal<HTMLDivElement | null>(null)
+  let isAutoGrowFlushScheduled = false
   const coordinate = createCoordinateService({
     viewportRef,
     sceneLayerRef: sceneRef,
@@ -114,7 +115,7 @@ export function Renderer(props: {
     canvasToScreen: view.toScreen,
   })
   const pointer = createPointerInteraction(coordinate, interactionDefaults)
-  const keyboard = useKeyboard()
+  const keyboard = makeKeyboard()
 
   keyboard.bind('delete', () => edit.remove(selection.selectedIds()))
   keyboard.bind('mod+a', () => selection.selectAll())
@@ -158,6 +159,35 @@ export function Renderer(props: {
     scroll,
   }
   const textEditor = createTextEditorControl(interaction)
+  const autoGrowLoop = createRafLoop(
+    () => {
+      view.ensureContainerFits()
+      return false
+    },
+    {
+      immediate: false,
+      once: true,
+    },
+  )
+
+  const scheduleAutoGrow = () => {
+    autoGrowLoop.resume()
+  }
+
+  const flushAutoGrow = () => {
+    autoGrowLoop.pause()
+    return view.ensureContainerFits()
+  }
+
+  const scheduleFlushAutoGrow = () => {
+    if (isAutoGrowFlushScheduled) return
+    isAutoGrowFlushScheduled = true
+
+    queueMicrotask(() => {
+      isAutoGrowFlushScheduled = false
+      flushAutoGrow()
+    })
+  }
 
   const hitScene = (point: Point): SceneHit | null =>
     hitTestScene(element.elements(), point, {
@@ -439,6 +469,27 @@ export function Renderer(props: {
   createEffect(() => {
     const { width, height } = coordinate.viewportRect()
     view.setViewportSize(width, height)
+  })
+
+  const disposeElementAdded = emitter.on('element:added', () => scheduleAutoGrow())
+  const disposeElementUpdated = emitter.on('element:updated', () => scheduleAutoGrow())
+  const disposeHistoryCommitted = emitter.on('history:committed', () => scheduleFlushAutoGrow())
+  const disposeHistoryRedo = emitter.on('history:redo', () => scheduleFlushAutoGrow())
+  const disposeHistoryUndo = emitter.on('history:undo', () => scheduleFlushAutoGrow())
+
+  createEffect(() => {
+    if (viewportRef()) {
+      scheduleAutoGrow()
+    }
+  })
+
+  onCleanup(() => {
+    autoGrowLoop.pause()
+    disposeElementAdded()
+    disposeElementUpdated()
+    disposeHistoryCommitted()
+    disposeHistoryRedo()
+    disposeHistoryUndo()
   })
 
   return (

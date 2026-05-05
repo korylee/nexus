@@ -1,4 +1,3 @@
-import { createRafLoop } from '@diagen/primitives'
 import type { Bounds, Size } from '@diagen/shared'
 import type { AutoGrowConfig } from '../../types'
 
@@ -9,14 +8,14 @@ interface AutoGrowSizeInput {
   page: Size
 }
 
-export interface AutoGrowResolution {
+export interface AutoGrowResult {
   width: number
   height: number
   offsetX: number
   offsetY: number
 }
 
-export function resolveContainerSizeForContent(options: AutoGrowSizeInput): AutoGrowResolution {
+export function resolveAutoGrow(options: AutoGrowSizeInput): AutoGrowResult {
   const { autoGrow, content, current, page } = options
   const right = content.x + content.w
   const bottom = content.y + content.h
@@ -50,45 +49,4 @@ export function resolveContainerSizeForContent(options: AutoGrowSizeInput): Auto
 function ceilByStep(value: number, step: number): number {
   if (step <= 1) return Math.ceil(value)
   return Math.ceil(value / step) * step
-}
-
-export function createRafMergeQueue<T, R>(options: { merge: (prev: T, next: T) => T; run: (payload?: T) => R }) {
-  let pending: T | undefined
-
-  const mergePending = (payload?: T) => {
-    if (payload == null) return
-    pending = pending == null ? payload : options.merge(pending, payload)
-  }
-
-  const consumePending = () => {
-    const queued = pending
-    pending = undefined
-    return queued
-  }
-
-  const loop = createRafLoop(
-    () => {
-      options.run(consumePending())
-      return false
-    },
-    {
-      immediate: false,
-    },
-  )
-
-  const enqueue = (payload?: T) => {
-    mergePending(payload)
-    loop.resume()
-  }
-
-  const flush = (payload?: T): R => {
-    mergePending(payload)
-    loop.pause()
-    return options.run(consumePending())
-  }
-
-  return {
-    enqueue,
-    flush,
-  }
 }

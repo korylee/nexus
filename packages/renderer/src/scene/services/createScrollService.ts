@@ -1,8 +1,8 @@
-import { createRafLoop, createScroll, tryOnCleanup, type ElementRect } from '@diagen/primitives'
 import type { Point } from '@diagen/shared'
+import { createRafLoop, createScroll, ElementRect } from '@s-primitives/web'
 import { createEffect, onCleanup, type Accessor } from 'solid-js'
-import type { CreatePointerInteraction } from '../pointer'
 import { useDesigner } from '../../context'
+import type { CreatePointerInteraction } from '../pointer'
 
 interface ScrollServiceOptions {
   viewportRef: Accessor<HTMLDivElement | null>

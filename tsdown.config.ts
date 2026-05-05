@@ -16,25 +16,25 @@ interface CreateTsDownConfigOptions {
   minify?: boolean
   submodules?: boolean
   target?: UserConfig['target']
+  dir?: string
 }
 
 export function createTsDownConfig(options: CreateTsDownConfigOptions = {}) {
   const cwd = options.cwd ?? process.cwd()
-  const { copy, dts = true, external = [], minify = true, submodules, target = 'es2015' } = options
+  const { copy, dts = true, external = [], minify = true, submodules, target = 'es2015', dir = 'src' } = options
 
-  const srcDir = 'src'
-  const root = `${cwd}/${srcDir}`.replace(/\\/g, '/')
-  const rootEntry = `${srcDir}/index.ts`
+  const root = (dir ? `${cwd}/${dir}` : cwd).replace(/\\/g, '/')
+  const rootEntry = dir ? `${dir}/index.ts` : 'index.ts'
 
   const entries: Record<string, string> = {
-    index: `${srcDir}/index.ts`,
+    index: rootEntry,
   }
 
   if (submodules && existsSync(root)) {
     for (const path of globSync(['*/index.ts', '*/index.tsx'], { cwd: root, onlyFiles: true })) {
       const [name] = path.split('/')
       if (!name || name.startsWith('_') || name.startsWith('.')) continue
-      entries[name] = `${srcDir}/${path}`
+      entries[name] = dir ? `${dir}/${path}` : path
     }
   }
 

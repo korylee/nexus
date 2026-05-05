@@ -1,5 +1,5 @@
 import type { FillStyle, LineStyle, ShapeElement } from '@diagen/core'
-import { createDevicePixelRatio } from '@diagen/primitives'
+import { createDevicePixelRatio } from '@s-primitives/web'
 import { createEffect, createMemo, onMount } from 'solid-js'
 import { fitBoundsToViewport, renderShape } from '../render'
 import { createPreviewLineWidth, withAlpha } from './previewStyle'

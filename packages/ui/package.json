@@ -1,6 +1,6 @@
 {
   "name": "@diagen/ui",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "type": "module",
   "main": "dist/index.js",
   "module": "dist/index.mjs",
@@ -26,6 +26,8 @@
     "@diagen/renderer": "workspace:^"
   },
   "peerDependencies": {
-    "solid-js": "^1.9.11"
+    "solid-js": "^1.9.11",
+    "@s-primitives/web": "^0.1.0-beta.5",
+    "@s-primitives/shared": "^0.1.0-beta.5"
   }
 }

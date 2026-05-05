@@ -8,10 +8,11 @@ export default defineConfig({
     alias: {
       '@diagen/core': path.resolve(import.meta.dirname, 'packages/core/src'),
       '@diagen/shared': path.resolve(import.meta.dirname, 'packages/shared/src'),
-      '@diagen/primitives': path.resolve(import.meta.dirname, 'packages/primitives/src'),
       '@diagen/renderer': path.resolve(import.meta.dirname, 'packages/renderer/src'),
       '@diagen/components': path.resolve(import.meta.dirname, 'packages/components/src'),
       '@diagen/ui': path.resolve(import.meta.dirname, 'packages/ui/src'),
+      '@s-primitives/shared': path.resolve(import.meta.dirname, 'node_modules/@s-primitives/shared/dist/index.js'),
+      '@s-primitives/web': path.resolve(import.meta.dirname, 'node_modules/@s-primitives/web/dist/index.js'),
     },
     dedupe: ['solid-js'],
   },
@@ -35,7 +36,7 @@ export default defineConfig({
           exclude: ['packages/**/*.{browser,server}.{test,spec}.{ts,tsx}'],
           server: {
             deps: {
-              inline: ['solid-js'],
+              inline: ['solid-js', '@s-primitives/shared', '@s-primitives/web'],
             },
           },
         },

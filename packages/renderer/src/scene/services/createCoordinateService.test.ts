@@ -12,7 +12,7 @@ const ctx = vi.hoisted(() => ({
   toScreen: vi.fn((point: { x: number; y: number }) => point),
 }))
 
-vi.mock('@diagen/primitives', () => ({
+vi.mock('@s-primitives/web', () => ({
   createElementRect: vi.fn(() => ({
     rect: ctx.rect,
   })),

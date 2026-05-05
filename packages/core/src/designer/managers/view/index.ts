@@ -6,7 +6,7 @@ import type { LinkerRoute } from '../../../route'
 import type { ElementManager } from '../element'
 import type { DesignerContext } from '../types'
 import type { SelectionManager } from '../selection'
-import { createRafMergeQueue, resolveContainerSizeForContent } from './autoGrow'
+import { resolveAutoGrow } from './autoGrow'
 import {
   areBoundsEqual,
   createPageBounds,
@@ -40,7 +40,6 @@ export function createViewManager(
     isLineJumpsEnabled: () => diagramPage().lineJumps,
   })
   const [bounds, setBounds] = createSignal<Bounds>(getContentBounds())
-  let isAutoGrowFlushScheduled = false
   const selectionBounds = createMemo((): Bounds | null => {
     const ids = selection.selectedIds()
     return getElementsBounds(element.getElementsByIds(ids))
@@ -56,30 +55,20 @@ export function createViewManager(
     return canvasToScreen(val, transform(), originOffset())
   }
 
-  function patchDiagramPage(patch: Partial<DiagramPage>): void {
-    setState('diagram', current => {
-      // 当前仍是单页模型，页面配置直接挂在 diagram.page 上。
-      return {
-        ...current,
-        page: {
-          ...current.page,
-          ...patch,
-        },
-      }
-    })
-  }
-
   function setPageSize(width: number, height: number): void {
     const nextWidth = normalizeCanvasSize(width)
     const nextHeight = normalizeCanvasSize(height)
 
     batch(() => {
-      patchDiagramPage({ width: nextWidth, height: nextHeight })
+      setState('diagram', 'page', {
+        width: nextWidth,
+        height: nextHeight,
+      })
       mergeBounds(createPageBounds(nextWidth, nextHeight))
       setWorldSize(nextWidth, nextHeight)
     })
 
-    flushAutoGrow()
+    ensureContainerFits()
   }
 
   function setViewportSize(width: number, height: number): void {
@@ -159,7 +148,7 @@ export function createViewManager(
     const currentOffset = originOffset()
     const page = diagramPage()
 
-    const nextGrowth = resolveContainerSizeForContent({
+    const nextGrowth = resolveAutoGrow({
       autoGrow,
       content,
       current,
@@ -186,35 +175,6 @@ export function createViewManager(
     })
 
     return true
-  }
-
-  const autoGrowQueue = createRafMergeQueue<Bounds, boolean>({
-    merge: unionNormalizedBounds,
-    run: payload => ensureContainerFits(payload),
-  })
-
-  /**
-   * 在下一帧合并执行扩容，避免拖拽过程高频 setState
-   */
-  function scheduleAutoGrow(extraBounds?: Bounds): void {
-    autoGrowQueue.enqueue(extraBounds)
-  }
-
-  /**
-   * 立即执行已排队扩容
-   */
-  function flushAutoGrow(extraBounds?: Bounds): boolean {
-    return autoGrowQueue.flush(extraBounds)
-  }
-
-  function scheduleFlushAutoGrow(): void {
-    if (isAutoGrowFlushScheduled) return
-    isAutoGrowFlushScheduled = true
-
-    queueMicrotask(() => {
-      isAutoGrowFlushScheduled = false
-      flushAutoGrow()
-    })
   }
 
   function getLinkerRoute(linker: LinkerElement): LinkerRoute {
@@ -266,8 +226,6 @@ export function createViewManager(
       linkerLayout.markDirty(elements)
       const nextBounds = getElementsBounds(elements)
       mergeBounds(nextBounds)
-
-      scheduleAutoGrow(nextBounds ?? undefined)
     })
   })
   emitter.on('element:removed', ({ elements }) => {
@@ -276,9 +234,6 @@ export function createViewManager(
     linkerLayout.removeEntries(elements)
   })
   emitter.on('element:cleared', () => linkerLayout.clear())
-  emitter.on('history:committed', () => scheduleFlushAutoGrow())
-  emitter.on('history:redo', () => scheduleFlushAutoGrow())
-  emitter.on('history:undo', () => scheduleFlushAutoGrow())
 
   return {
     page: diagramPage,
@@ -307,8 +262,6 @@ export function createViewManager(
     setOriginOffset,
     getContentBounds,
     ensureContainerFits,
-    scheduleAutoGrow,
-    flushAutoGrow,
     linkerRouteConfig,
     setLinkerRouteConfig,
 

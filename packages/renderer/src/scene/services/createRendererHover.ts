@@ -1,4 +1,4 @@
-import { createRafLoop } from '@diagen/primitives'
+import { createRafLoop } from '@s-primitives/web'
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js'
 import type { SceneHit } from '../../utils'
 
