@@ -63,6 +63,7 @@
 - `src/editor/contextMenu/`：右键菜单组件、bridge、类型定义
 - `src/toolbar/`：toolbar 组件与 bridge
 - `src/sidebar/`：sidebar 组件、bridge、shape library bridge、搜索、创建模式、CanvasPreview 接入
+- `src/inspector/`：属性面板组件、bridge 与字段控件
 - `src/actions/createActions.ts`：UI 动作注册
 - `src/defaults.ts`：UI 默认值（toolbar / contextMenu / sidebar / iconRegistry）与 `resolveDiagenDefaults`
 - `src/config/`：ConfigProvider、DesignerProvider
@@ -94,22 +95,8 @@
 - renderer 集成测试：`packages/renderer/src/scene/Renderer.test.ts`
 - playground 入口：`playgrounds/vite/src/App.tsx`
 
-## 4. 路径变更提醒
-
-以下为近期重构变更，旧路径已失效：
-
-| 旧路径 | 新路径 | 说明 |
-|--------|--------|------|
-| `components/Renderer/index.tsx` | `scene/Renderer.tsx` | 渲染主入口 |
-| `components/Renderer/index.test.ts` | `scene/Renderer.test.ts` | 集成测试 |
-| `components/InteractionOverlay/` | `scene/overlays/` | 覆盖层 |
-| `components/Renderer/interaction/createPointerInteraction/` | `scene/pointer/` | 指针交互 |
-| `components/Renderer/primitives/createCoordinateService.ts` | `scene/services/createCoordinateService.ts` | 坐标服务 |
-| `components/Renderer/primitives/createAutoScroll.ts` | `scene/services/createScrollService.ts` | 滚动服务 |
-| `utils/transform` | `transform/` | 变换计算 |
-| `utils/router` | `route/` | 路由计算 |
-| `utils/path-cache/` | （已删除） | 死代码，无调用方 |
+历史路径变更记录不再在此维护，需要时查 git 历史。
 
 ---
 
-最后更新：2026-04-28
+最后更新：2026-08-26

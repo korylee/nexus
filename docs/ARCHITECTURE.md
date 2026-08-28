@@ -60,7 +60,7 @@
 - `createRendererHover`：悬停光标检测
 - `createTextEditorControl`：文本编辑控件
 
-当前已经接上的键盘路径（来自 `@diagen/primitives` 的 `createKeyboard`）：
+当前已经接上的键盘路径（来自 `@s-primitives/web` 的 `makeKeyboard`）：
 - `delete`
 - `mod+a`
 - `escape`

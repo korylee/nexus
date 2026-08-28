@@ -1,5 +1,7 @@
 # 当前计划实施指引
 
+> 定位声明：本文件是知识库中**唯一**记录"当前做到哪了"的文档。任务完成后直接删除对应条目，不留完成历史（历史查 git）。其余文档不得复述当前阶段或进度。
+
 当前执行阶段：Phase4 — 属性编辑面板优先
 
 目标：让选中元素后能直接编辑颜色、线宽、字体等样式字段，一次补齐"批量样式应用 + 默认样式编辑"两块能力，对标 draw.io 右侧格式面板。
@@ -69,10 +71,16 @@ Diagen 的写链路早已就绪：
 
 **目标**：选中一个 shape 后，右侧面板可修改 lineColor / fillColor / fontSize，即时生效。
 
-**文件**（新建）：
-- `packages/ui/src/inspector/InspectorPanel.tsx` — 面板容器
+**已落地**（骨架半成品，勿重复新建）：
+- `packages/ui/src/inspector/Inspector.tsx` — 面板容器
 - `packages/ui/src/inspector/InspectorBridge.ts` — 读选中元素、生成字段状态、调用 edit
-- `packages/ui/src/inspector/fields/` — 各字段控件（ColorField / NumberField / SelectField / ToggleField）
+- `packages/ui/src/inspector/fields/NumberField.tsx`、`fields/ColorField.tsx` — 字段控件
+- `packages/ui/src/inspector/index.ts`、`inspector.css` — 导出与样式
+
+**待补**：
+- `fields/SelectField.tsx`、`fields/ToggleField.tsx`
+- 字段覆盖扩展到 §2.2 的字段全集（线型 / 箭头 / 填充类型 / 字体族 / 对齐等）
+- 统一 bridge 容错约定：`InspectorBridge` 目前使用抛错版 `useDesigner()`，应回到 toolbar/contextMenu bridge 的 `useDesignerContext()` 优雅降级模式
 
 **关键约束**：
 - 面板通过 `useDesignerContext()` 获取 `designer`，不引入新的全局状态
@@ -131,21 +139,24 @@ Diagen 的写链路早已就绪：
 **参考模板**（bridge 模式已稳定）：
 - `packages/ui/src/toolbar/createToolbarBridge.ts` — 读取 designer、提供 items signal
 - `packages/ui/src/editor/contextMenu/createContextMenuBridge.ts` — 读取 defaults、按上下文切换
-- `packages/ui/src/sidebar/createSidebarBridge.tsx` — 完整 bridge + 组件模式
+- `packages/ui/src/sidebar/createShapeLibraryBridge.tsx` — 实际在用的完整 bridge + 组件模式
 
-**新建核心文件**：
+**核心文件**（大部分已存在）：
+- `packages/ui/src/inspector/Inspector.tsx`
 - `packages/ui/src/inspector/InspectorBridge.ts`
-- `packages/ui/src/inspector/InspectorPanel.tsx`
-- `packages/ui/src/inspector/fields/ColorField.tsx`
 - `packages/ui/src/inspector/fields/NumberField.tsx`
+- `packages/ui/src/inspector/fields/ColorField.tsx`
+
+**待新建**：
 - `packages/ui/src/inspector/fields/SelectField.tsx`
+- `packages/ui/src/inspector/fields/ToggleField.tsx`
 
 **依赖的现有模块**：
 - `packages/core/src/designer/managers/edit/index.ts` — `edit.update`
 - `packages/core/src/model/shape.ts` — `ShapeElement`
 - `packages/core/src/model/linker.ts` — `LinkerElement`
 - `packages/core/src/schema/Schema.ts` — 默认样式注册
-- `packages/renderer/src/scene/Renderer.tsx` — `useDesignerContext`
+- `packages/renderer/src/context/DesignerProvider.tsx` — `useDesignerContext`
 
 ## 6. 测试要点
 
@@ -154,7 +165,9 @@ Diagen 的写链路早已就绪：
 - 混合值显示与编辑
 - Set as default → 新建元素继承
 - 面板在切换选中 / 取消选中时的显示 / 隐藏逻辑
+- `view:actual-size` 动作与 view manager 一致性（Step 4 配套）
+- Space + drag 与中键平移一致性回归（navigation 收尾配套）
 
 ---
 
-最后更新：2026-04-28
+最后更新：2026-08-26
